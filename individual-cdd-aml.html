@@ -1,0 +1,326 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<title>Individual CDD: проверка физического лица</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<style>
+:root{--bg:#e9edf1;--panel:#fff;--ink:#15213b;--mute:#5b6678;--line:#d3dae3;--acc:#2b5d8f;--low:#1c7a68;--med:#a86a0c;--high:#b3261e;--lowbg:#dff1ec;--medbg:#fbefd6;--highbg:#f9dfdc;color-scheme:light}
+@media (prefers-color-scheme:dark){:root{--bg:#0f1624;--panel:#18223a;--ink:#e6ebf5;--mute:#9aa6bd;--line:#2b3753;--acc:#7fb0e6;--low:#4cc5a9;--med:#e3a842;--high:#f08379;--lowbg:#173a39;--medbg:#3a2f18;--highbg:#43211f;color-scheme:dark}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif}
+.wrap{max-width:1040px;margin:0 auto;padding:18px 16px 48px}
+h1{font-size:24px;margin:0;line-height:1.2}
+h2{font-size:15px;margin:0 0 8px}
+.sub{color:var(--mute);margin:4px 0 14px;max-width:70ch}
+.bar1{display:flex;gap:8px;flex-wrap:wrap;align-items:flex-end;margin-bottom:12px}
+.bar1 .fld{flex:1 1 200px}
+.card,fieldset{background:var(--panel);border:1px solid var(--line);border-radius:6px;padding:14px 16px;margin:0 0 14px;min-width:0}
+legend{font-weight:600;padding:0 6px}
+.row{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+@media(max-width:600px){.row{grid-template-columns:1fr}}
+.fld{display:flex;flex-direction:column;gap:4px;font-size:13px;color:var(--mute)}
+.w{grid-column:1/-1}
+input[type=text],input[type=date],select,textarea{font:inherit;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:4px;padding:8px 9px;width:100%}
+textarea{resize:vertical;min-height:64px}
+:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+.chk{display:flex;gap:9px;align-items:flex-start;font-size:14px;padding:3px 0}
+.chk input{margin-top:4px;accent-color:var(--acc)}
+button{font:inherit;font-weight:600;border-radius:4px;padding:8px 13px;cursor:pointer;border:1px solid var(--acc);background:var(--acc);color:#fff}
+button.sec{background:transparent;color:var(--acc)}
+button.bad{background:var(--high);border-color:var(--high)}
+.strip{display:flex;gap:18px;align-items:center;flex-wrap:wrap;position:sticky;top:0;z-index:5}
+.num{font-size:48px;font-weight:700;line-height:1}
+.num small{font-size:16px;color:var(--mute);font-weight:500}
+.badge,.pill{padding:3px 10px;border-radius:99px;font-weight:600;font-size:13px;display:inline-block}
+.dec{flex:1 1 260px;border-left:5px solid;border-radius:4px;padding:8px 12px;font-weight:600}
+.pin{position:relative;height:10px;border-radius:5px;background:linear-gradient(90deg,var(--low) 0 25%,var(--med) 25% 50%,var(--high) 50% 100%);margin:10px 0 2px;opacity:.85}
+.pin i{position:absolute;top:-4px;width:4px;height:18px;background:var(--ink);border-radius:2px;transform:translateX(-2px);transition:left .3s}
+.tabs{display:flex;gap:4px;border-bottom:2px solid var(--line);margin:4px 0 14px;flex-wrap:wrap}
+.tabs button{background:transparent;color:var(--mute);border:0;border-bottom:3px solid transparent;border-radius:0;margin-bottom:-2px}
+.tabs button[aria-selected=true]{color:var(--acc);border-bottom-color:var(--acc)}
+.hide{display:none}
+.src{background:var(--panel);border:1px solid var(--line);border-radius:6px;padding:12px 14px;margin-bottom:12px}
+.sh{display:flex;justify-content:space-between;gap:8px;align-items:center;margin-bottom:8px;flex-wrap:wrap}
+.btns{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px}
+.err{color:var(--high);font-weight:600;font-size:13px;margin:6px 0 0;min-height:1em}
+.fac{list-style:none;margin:0;padding:0}
+.fac li{display:grid;grid-template-columns:1fr auto;gap:2px 10px;font-size:14px;padding:5px 0;border-bottom:1px solid var(--line)}
+.fac i{grid-column:1/-1;height:4px;border-radius:2px;background:var(--acc);display:block}
+ul.l{margin:0;padding-left:20px;font-size:14px}ul.l li{margin:3px 0}
+table{width:100%;border-collapse:collapse;font-size:13px}
+th,td{text-align:left;padding:6px 8px;border-bottom:1px solid var(--line);vertical-align:top}
+.tw{overflow-x:auto}
+.mut{color:var(--mute);font-size:13px}
+.rep{display:none}
+@media print{
+  body{background:#fff;color:#000}
+  .wrap{display:none}
+  .rep{display:block;padding:0 6mm;font-size:12px;color:#000}
+  .rep h1{font-size:20px}.rep h2{font-size:14px;margin-top:14px;border-bottom:1px solid #999}
+  .rep table{font-size:11px}.rep th,.rep td{border-bottom:1px solid #bbb}
+}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<div class="wrap">
+<h1>Individual CDD: проверка физического лица</h1>
+<p class="sub">Риск-ориентированная оценка по FATF Rec. 10 (CDD), Rec. 12 (PEP), Rec. 19 (высокорисковые юрисдикции) и требованиям ЕС. Скрининг вносит аналитик вручную: приложение не подключено к спискам. Веса примерные, настройте под политику организации.</p>
+
+<div class="bar1">
+<label class="fld"><span>Аналитик (имя или ID для журнала)</span><input type="text" id="analyst"></label>
+<button class="sec" data-preset="1">Low Risk (Испания)</button>
+<button class="sec" data-preset="2">PEP + High Risk (ОАЭ/Швейцария)</button>
+<button class="sec" data-preset="3">Sanctions Potential Match (OFAC)</button>
+</div>
+
+<div class="card strip" aria-live="polite">
+<div class="num"><span id="sc">0</span><small> / 100</small></div>
+<div style="min-width:130px"><span class="badge" id="badge"></span><div class="pin"><i id="pin"></i></div></div>
+<div class="dec" id="dec"></div>
+<button id="print">Печать / Сохранить PDF</button>
+</div>
+
+<div class="tabs" role="tablist">
+<button role="tab" data-t="0" aria-selected="true">1. Анкета</button>
+<button role="tab" data-t="1" aria-selected="false">2. Скрининг</button>
+<button role="tab" data-t="2" aria-selected="false">3. Решение и EDD</button>
+<button role="tab" data-t="3" aria-selected="false">4. Журнал аудита</button>
+</div>
+
+<section id="p0">
+<fieldset><legend>Идентификация клиента</legend><div class="row">
+<label class="fld"><span>ФИО</span><input type="text" data-k="name"></label>
+<label class="fld"><span>Дата рождения</span><input type="date" data-k="dob"></label>
+<label class="fld"><span>Гражданство</span><input type="text" data-k="nat"></label>
+<label class="fld"><span>Страна проживания</span><input type="text" data-k="res"></label>
+<label class="fld"><span>Риск юрисдикции проживания (Rec. 19)</span><select data-k="resT" id="selRes"></select></label>
+<label class="fld"><span>Риск юрисдикции гражданства и связей</span><select data-k="natT" id="selNat"></select></label>
+</div>
+<label class="chk"><input type="checkbox" data-k="ties"><span>Источники средств или операции связаны с юрисдикциями высокого риска</span></label></fieldset>
+<fieldset><legend>Профиль и отношения</legend><div class="row">
+<label class="fld"><span>Занятость и вид деятельности</span><select data-k="occ" id="selOcc"></select></label>
+<label class="fld"><span>Ожидаемый объём в месяц</span><select data-k="vol" id="selVol"></select></label>
+<label class="fld"><span>Способ подключения</span><select data-k="channel"><option value="face">Личная встреча</option><option value="remote">Дистанционно, без встречи</option></select></label>
+<label class="fld"><span>Источник средств</span><select data-k="sof"><option value="doc">Подтверждён документами</option><option value="part">Подтверждён частично</option><option value="none">Не подтверждён</option></select></label>
+<label class="fld w"><span>Цель и характер отношений</span><select data-k="purpose"><option value="clear">Понятны и соответствуют профилю</option><option value="unclear">Неясны или не соответствуют профилю</option></select></label>
+</div>
+<label class="chk"><input type="checkbox" data-k="inter"><span>Клиент действует через посредника или доверенное лицо</span></label>
+<label class="chk"><input type="checkbox" data-k="idDoc"><span>Документ, удостоверяющий личность, проверен (идентификация и верификация)</span></label>
+<label class="chk"><input type="checkbox" data-k="addrDoc"><span>Подтверждение адреса проживания получено</span></label>
+<label class="fld w" style="margin-top:8px"><span>Заметки по кейсу</span><textarea data-k="notes"></textarea></label></fieldset>
+<button class="sec" id="reset">Очистить анкету</button> <span class="mut" id="msg" role="status"></span>
+</section>
+
+<section id="p1" class="hide"><div id="scr"></div></section>
+
+<section id="p2" class="hide">
+<div class="card"><h2>Что повлияло на оценку</h2><div id="fac"></div></div>
+<div class="card"><h2>Необходимые действия</h2><ul class="l" id="acts"></ul></div>
+<div class="card hide" id="eddBox"><h2>Чек-лист документов EDD</h2><p class="mut" id="eddP"></p><div id="edd"></div></div>
+<div class="card"><h2>Методика</h2><p class="mut">Rec. 10: идентификация, бенефициар средств, цель отношений, текущий мониторинг; при невозможности завершить CDD отношения не устанавливаются. Rec. 12: для PEP и их близких (RCA) требуются одобрение руководства, установление источника богатства (SoW) и средств (SoF), усиленный мониторинг. Rec. 19: меры EDD пропорциональны риску юрисдикции, при призыве FATF к действиям применяются контрмеры. В ЕС требования CDD и EDD заданы Директивой 2015/849 с изменениями (AMLD4/5), а AMLD6 (Директива 2018/1673) гармонизирует предикатные преступления, которые используются в скрининге негативных публикаций.</p></div>
+</section>
+
+<section id="p3" class="hide"><div class="card"><h2>Журнал аудита</h2><p class="mut">Записи только добавляются. Очистка анкеты журнал не удаляет.</p><div class="tw" id="log"></div></div></section>
+</div>
+<div class="rep" id="rep"></div>
+
+<script>
+(function(){
+'use strict';
+var KEY='icdd-v2';
+function $(id){return document.getElementById(id);}
+function e(t){return String(t==null?'':t).replace(/[&<>"]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c];});}
+var TIER=[['low','Низкий'],['mid','Повышенный (слабый AML-контроль, высокая коррупция)'],['high','Высокий (FATF: усиленный мониторинг; третья страна ЕС высокого риска)'],['ban','Критический (FATF: призыв к действиям, контрмеры)']];
+var OCC=[['emp','Наёмный работник, пенсионер',0],['self','Самозанятый, малый бизнес',5],['re','Недвижимость, юридические и бухгалтерские услуги',10],['cash','Бизнес с наличными (ритейл, ресторан)',15],['pm','Драгоценные металлы, антиквариат, арт',20],['crypto','Криптоактивы, обмен валют, платёжные сервисы',20],['gam','Азартные игры',25],['arms','Оружие, оборонный сектор',25]];
+var VOL=[['xs','до 1 000 €',0],['s','1 000 – 10 000 €',5],['m','10 000 – 100 000 €',15],['l','свыше 100 000 €',25]];
+var SRC=[['ofac','OFAC SDN (США)'],['eu','Санкции ЕС (консолидированный список)'],['un','Совет Безопасности ООН'],['pep','PEP / RCA (публичные лица, родственники и близкие)'],['media','Негативные публикации (предикатные преступления FATF)']];
+var PEPT=[['pf','Иностранное PEP',35],['pd','Национальное PEP',25],['io','PEP международной организации',25],['rca','Родственник или близкий партнёр (RCA)',20]];
+var PRED=['Коррупция и взяточничество','Мошенничество','Налоговые преступления','Незаконный оборот наркотиков','Торговля людьми и контрабанда мигрантов','Терроризм и его финансирование','Организованная преступность и рэкет','Незаконная торговля оружием','Киберпреступность и подделка','Контрабанда','Вымогательство, кража, грабёж','Инсайдерская торговля и манипулирование рынком','Экологические преступления','Иная категория из 21 категории FATF'];
+var ST=[['unscreened','Не проверено'],['clear','Совпадений нет'],['potential','Потенциальное совпадение']];
+
+function S(){return {st:'unscreened',detail:'',disp:'',why:'',x:'',sev:'minor'};}
+function blank(){var a=f&&f.analyst||'';return {analyst:a,name:'',dob:'',nat:'',res:'',resT:'low',natT:'low',ties:false,occ:'emp',channel:'face',inter:false,vol:'s',sof:'doc',purpose:'clear',idDoc:true,addrDoc:true,notes:'',scr:{ofac:S(),eu:S(),un:S(),pep:S(),media:S()},edd:{}};}
+var f=null,LOG=[];
+f=blank();
+try{var sv=JSON.parse(localStorage.getItem(KEY)||'null');if(sv){f=Object.assign(blank(),sv.f);LOG=sv.log||[];}}catch(x){}
+function save(){try{localStorage.setItem(KEY,JSON.stringify({f:f,log:LOG}));}catch(x){}}
+function log(a,d){LOG.push({t:new Date().toISOString(),u:f.analyst||'не указан',a:a,d:d||''});save();}
+function fill(id,arr){$(id).innerHTML=arr.map(function(o){return '<option value="'+o[0]+'">'+e(o[1])+'</option>';}).join('');}
+fill('selRes',TIER);fill('selNat',TIER);fill('selOcc',OCC);fill('selVol',VOL);
+function opts(arr,v){return arr.map(function(o){return '<option value="'+o[0]+'"'+(o[0]===v?' selected':'')+'>'+e(o[1])+'</option>';}).join('');}
+function find(arr,k){return arr.filter(function(o){return o[0]===k;})[0];}
+
+/* ---------- Оценка ---------- */
+function assess(){
+  var fac=[],stop=[],pend=[],unscr=[],forced=false,conf={};
+  function ad(p,t){if(p>0)fac.push([t,p]);}
+  ad({low:0,mid:15,high:30,ban:50}[f.resT],'Юрисдикция проживания (Rec. 19)');
+  ad({low:0,mid:8,high:15,ban:25}[f.natT],'Гражданство и связи (Rec. 19)');
+  if(f.resT==='high'||f.resT==='ban'||f.natT==='ban')forced=true;
+  if(f.ties)ad(10,'Связи с юрисдикциями высокого риска');
+  ad(find(OCC,f.occ)[2],'Вид деятельности');
+  if(f.channel==='remote')ad(10,'Дистанционное подключение без личной встречи');
+  if(f.inter)ad(10,'Посредник или доверенное лицо');
+  ad(find(VOL,f.vol)[2],'Ожидаемый объём операций');
+  ad({doc:0,part:10,none:25}[f.sof],'Источник средств');
+  if(f.purpose!=='clear')ad(10,'Неясная цель отношений');
+  SRC.forEach(function(p){
+    var k=p[0],n=p[1],s=f.scr[k];
+    if(s.st==='unscreened'){unscr.push(n);return;}
+    if(s.st!=='potential')return;
+    if(!s.disp){pend.push(n);return;}
+    if(s.disp!=='hit')return;
+    conf[k]=true;
+    if(k==='pep'){var t=find(PEPT,s.x||'pf');ad(t[2],t[1]);forced=true;}
+    else if(k==='media'){ad(s.sev==='major'?30:10,'Негативные публикации: '+(s.x||'категория не указана'));if(s.sev==='major')forced=true;}
+    else stop.push('Подтверждённое совпадение: '+n);
+  });
+  var score=Math.min(100,fac.reduce(function(a,x){return a+x[1];},0));
+  fac.sort(function(a,b){return b[1]-a[1];});
+  var level=score>=50?'high':score>=25?'med':'low';
+  if(forced)level='high';
+  var incomplete=!f.name.trim()||!f.dob||!f.idDoc||!f.addrDoc;
+  var dec,cls,acts,rev=({low:'3 года',med:'2 года',high:'1 год'})[level];
+  if(stop.length){level='high';cls='high';dec='Отказ. Эскалация MLRO, заморозка и сообщение в FIU по применимому режиму';
+    acts=['Не устанавливать отношения и не проводить операции','Передать кейс MLRO: оценка обязанности сообщить в FIU (STR/SAR) и замораживания активов','Не уведомлять клиента (запрет tipping-off)','Сохранить материалы проверки и обоснование аналитика'];}
+  else if(pend.length){cls='high';dec='Блок: разберите потенциальные совпадения скрининга';
+    acts=['Для каждого потенциального совпадения выберите «False Positive» или «Confirm Hit» и укажите обоснование','Не проводить операции до решения по совпадениям'].concat(pend.map(function(n){return 'Не разобрано: '+n;}));}
+  else if(unscr.length||incomplete){cls='med';dec='Решение отложено: CDD не завершена';
+    acts=['Завершить скрининг по всем источникам и собрать недостающие данные и документы','Если CDD завершить невозможно: не устанавливать отношения и рассмотреть STR (Rec. 10, Rec. 20)'].concat(unscr.map(function(n){return 'Не проверено: '+n;}));}
+  else if(level==='high'){cls='high';dec='Усиленная проверка (EDD)';
+    acts=['Одобрение отношений руководством (senior management)','Подтвердить источник богатства (SoW) и источник средств (SoF) документально','Усиленный текущий мониторинг, пересмотр профиля раз в год'];
+    if(conf.pep)acts.push('Зафиксировать основание и тип статуса PEP/RCA (Rec. 12)');
+    if(f.resT==='high'||f.resT==='ban')acts.push('Применить меры по Rec. 19'+(f.resT==='ban'?', включая контрмеры, требуемые FATF и национальным регулятором':''));
+    if(conf.media)acts.push('Подготовить меморандум по негативным публикациям');}
+  else if(level==='med'){cls='med';dec='Стандартная проверка (CDD)';acts=['Идентификация и верификация клиента','Зафиксировать цель и характер отношений','Текущий мониторинг, пересмотр профиля раз в два года'];}
+  else{cls='low';dec='Упрощённые меры (SDD): риск низкий';acts=['Идентификация и верификация по документам','Стандартный мониторинг, пересмотр профиля раз в три года'];}
+  return {score:score,fac:fac,level:level,cls:cls,dec:dec,acts:acts,stop:stop,conf:conf,rev:rev};
+}
+function eddItems(r){
+  var a=[['sow','SoW: источник богатства (налоговые декларации, договор продажи бизнеса или актива, наследство, трудовая история)'],['sof','SoF: источник средств по операции (банковские выписки, договор, платёжные документы)'],['poa','PoA: подтверждение адреса не старше 3 месяцев (коммунальный счёт, банковская выписка, официальный документ)'],['appr','Письменное одобрение senior management'],['mon','План усиленного мониторинга утверждён']];
+  if(r.conf.pep)a.splice(3,0,['dec','Декларация клиента о статусе PEP/RCA подписана']);
+  if(f.resT==='high'||f.resT==='ban')a.push(['geo','Обоснование отношений с учётом риска юрисдикции (Rec. 19)']);
+  if(r.conf.media)a.push(['med','Меморандум по негативным публикациям']);
+  return a;
+}
+
+/* ---------- Отрисовка ---------- */
+var R=null;
+function renderStrip(){
+  R=assess();var c={low:'var(--low)',med:'var(--med)',high:'var(--high)'}[R.cls],b={low:'var(--lowbg)',med:'var(--medbg)',high:'var(--highbg)'}[R.cls];
+  $('sc').textContent=R.score;$('pin').style.left=R.score+'%';
+  var bd=$('badge');bd.textContent={low:'Низкий',med:'Средний',high:'Высокий'}[R.level]+' риск';bd.style.background=b;bd.style.color=c;
+  var d=$('dec');d.textContent=R.dec;d.style.borderColor=c;d.style.background=b;
+}
+function renderRes(){
+  var max=Math.max.apply(null,[1].concat(R.fac.map(function(x){return x[1];})));
+  $('fac').innerHTML=R.fac.length?'<ul class="fac">'+R.fac.map(function(x){return '<li><span>'+e(x[0])+'</span><b>+'+x[1]+'</b><i style="width:'+(x[1]/max*100)+'%"></i></li>';}).join('')+'</ul>':'<p class="mut">Факторов риска не выявлено.</p>';
+  $('acts').innerHTML=R.acts.map(function(a){return '<li>'+e(a)+'</li>';}).join('');
+  var show=R.level==='high'&&!R.stop.length;$('eddBox').classList.toggle('hide',!show);
+  if(show){var it=eddItems(R),n=it.filter(function(x){return f.edd[x[0]];}).length;
+    $('eddP').textContent='Получено '+n+' из '+it.length+(n===it.length?'. Пакет полный: передайте на одобрение руководству.':'. Отметьте документ после получения и проверки.');
+    $('edd').innerHTML=it.map(function(x){return '<label class="chk"><input type="checkbox" data-edd="'+x[0]+'"'+(f.edd[x[0]]?' checked':'')+'><span>'+e(x[1])+'</span></label>';}).join('');}
+}
+function renderScr(){
+  $('scr').innerHTML=SRC.map(function(p){
+    var k=p[0],s=f.scr[k],pc=s.st==='clear'?'low':s.st==='potential'?(s.disp==='hit'?'high':s.disp==='fp'?'low':'med'):'med';
+    var pt=s.st==='potential'?(s.disp==='hit'?'Совпадение подтверждено':s.disp==='fp'?'False Positive':'Ожидает решения'):find(ST,s.st)[1];
+    var h='<div class="src" data-k="'+k+'"><div class="sh"><b>'+e(p[1])+'</b><span class="pill" style="background:var(--'+pc+'bg);color:var(--'+pc+')">'+e(pt)+'</span></div>';
+    h+='<label class="fld"><span>Результат проверки</span><select data-sf="st">'+opts(ST,s.st)+'</select></label>';
+    if(s.st==='potential'){
+      if(k==='pep')h+='<label class="fld" style="margin-top:8px"><span>Тип статуса</span><select data-sf="x">'+opts(PEPT,s.x||'pf')+'</select></label>';
+      if(k==='media')h+='<div class="row" style="margin-top:8px"><label class="fld"><span>Предикатное преступление</span><select data-sf="x">'+opts([['','Выберите']].concat(PRED.map(function(z){return [z,z];})),s.x)+'</select></label><label class="fld"><span>Серьёзность</span><select data-sf="sev">'+opts([['minor','Незначительная'],['major','Серьёзная: обвинение, приговор, расследование']],s.sev)+'</select></label></div>';
+      h+='<label class="fld" style="margin-top:8px"><span>Детали совпадения (запись, схожесть, идентификаторы, различия)</span><textarea data-sf="detail">'+e(s.detail)+'</textarea></label>';
+      h+='<label class="fld" style="margin-top:8px"><span>Analyst Rationale (обязательно, минимум 15 символов)</span><textarea data-sf="why">'+e(s.why)+'</textarea></label>';
+      h+='<p class="err" id="err-'+k+'"></p>';
+      if(!s.disp)h+='<div class="btns"><button class="sec" data-a="fp">False Positive</button><button class="bad" data-a="hit">Confirm Hit</button></div>';
+      else h+='<div class="btns"><span class="mut">Решение принято: '+(s.disp==='hit'?'Confirm Hit':'False Positive')+'.</span><button class="sec" data-a="undo">Отозвать решение</button></div>';
+    }
+    return h+'</div>';
+  }).join('');
+}
+function fmt(t){try{return new Date(t).toLocaleString('ru-RU');}catch(x){return t;}}
+function renderLog(){
+  $('log').innerHTML=LOG.length?'<table><tr><th>Время</th><th>Аналитик</th><th>Действие</th><th>Детали</th></tr>'+LOG.slice().reverse().map(function(l){return '<tr><td>'+e(fmt(l.t))+'</td><td>'+e(l.u)+'</td><td>'+e(l.a)+'</td><td>'+e(l.d)+'</td></tr>';}).join('')+'</table>':'<p class="mut">Записей пока нет.</p>';
+}
+function all(){renderStrip();renderRes();renderScr();renderLog();}
+function syncForm(){
+  document.querySelectorAll('[data-k]').forEach(function(el){if(el.closest('.src'))return;var k=el.getAttribute('data-k');if(el.type==='checkbox')el.checked=!!f[k];else el.value=f[k];});
+  $('analyst').value=f.analyst;
+}
+
+/* ---------- Отчёт для печати ---------- */
+function rep(){
+  var r=R,it=eddItems(r);
+  var sr=SRC.map(function(p){var s=f.scr[p[0]];var st=s.st==='potential'?(s.disp==='hit'?'Confirm Hit':s.disp==='fp'?'False Positive':'Не разобрано'):find(ST,s.st)[1];
+    return '<tr><td>'+e(p[1])+'</td><td>'+e(st)+'</td><td>'+e(s.detail)+'</td><td>'+e(s.disp?s.why:'')+'</td></tr>';}).join('');
+  $('rep').innerHTML='<h1>Individual CDD: заключение по клиенту</h1><p>Дата: '+e(new Date().toLocaleString('ru-RU'))+'. Аналитик: '+e(f.analyst||'не указан')+'</p>'
+  +'<h2>Клиент</h2><table><tr><td>ФИО</td><td>'+e(f.name||'не указано')+'</td><td>Дата рождения</td><td>'+e(f.dob||'не указана')+'</td></tr><tr><td>Гражданство</td><td>'+e(f.nat)+'</td><td>Проживание</td><td>'+e(f.res)+'</td></tr></table>'
+  +'<h2>Результат</h2><p><b>Риск-балл: '+r.score+' / 100 ('+{low:'низкий',med:'средний',high:'высокий'}[r.level]+'). '+e(r.dec)+'</b></p><p>Факторы: '+(r.fac.map(function(x){return e(x[0])+' (+'+x[1]+')';}).join('; ')||'не выявлены')+'</p>'
+  +'<h2>Скрининг</h2><table><tr><th>Источник</th><th>Результат</th><th>Детали</th><th>Analyst Rationale</th></tr>'+sr+'</table>'
+  +'<h2>Необходимые действия</h2><ul>'+r.acts.map(function(a){return '<li>'+e(a)+'</li>';}).join('')+'</ul>'
+  +(r.level==='high'&&!r.stop.length?'<h2>Чек-лист EDD</h2><ul>'+it.map(function(x){return '<li>'+(f.edd[x[0]]?'[x] ':'[ ] ')+e(x[1])+'</li>';}).join('')+'</ul>':'')
+  +(f.notes?'<h2>Заметки</h2><p>'+e(f.notes)+'</p>':'')
+  +'<h2>Журнал аудита</h2><table><tr><th>Время</th><th>Аналитик</th><th>Действие</th><th>Детали</th></tr>'+LOG.map(function(l){return '<tr><td>'+e(fmt(l.t))+'</td><td>'+e(l.u)+'</td><td>'+e(l.a)+'</td><td>'+e(l.d)+'</td></tr>';}).join('')+'</table>';
+}
+
+/* ---------- События ---------- */
+function lbl(el){var L=el.closest('label');if(!L)return el.getAttribute('data-k');var s=L.querySelector('span');return s?s.textContent:L.firstChild.textContent.trim();}
+document.querySelectorAll('[data-k]').forEach(function(el){
+  var chg=function(){var k=el.getAttribute('data-k');f[k]=el.type==='checkbox'?el.checked:el.value;save();renderStrip();renderRes();};
+  el.addEventListener(el.tagName==='SELECT'||el.type==='checkbox'||el.type==='date'?'change':'input',chg);
+  el.addEventListener('change',function(){
+    var v=el.type==='checkbox'?(el.checked?'да':'нет'):el.tagName==='SELECT'?el.options[el.selectedIndex].text:el.value;
+    if(el.getAttribute('data-k')==='notes')v='(текст обновлён)';
+    log('Изменено поле «'+lbl(el)+'»',v);renderLog();
+  });
+});
+$('analyst').addEventListener('input',function(){f.analyst=this.value;save();});
+$('edd').addEventListener('change',function(ev){var k=ev.target.getAttribute('data-edd');if(!k)return;f.edd[k]=ev.target.checked;log('Чек-лист EDD',(ev.target.checked?'получено: ':'снято: ')+ev.target.nextSibling.textContent.split(':')[0]);save();renderRes();renderLog();});
+var scr=$('scr');
+scr.addEventListener('input',function(ev){var el=ev.target,k=el.closest('.src').getAttribute('data-k'),fld=el.getAttribute('data-sf');if(fld==='detail'||fld==='why'){f.scr[k][fld]=el.value;save();}});
+scr.addEventListener('change',function(ev){
+  var el=ev.target,fld=el.getAttribute('data-sf');if(!fld||fld==='detail'||fld==='why')return;
+  var k=el.closest('.src').getAttribute('data-k'),s=f.scr[k];s[fld]=el.value;
+  if(fld==='st'&&el.value!=='potential'){s.disp='';}
+  log('Скрининг: '+find(SRC,k)[1],'поле «'+fld+'» = '+el.options[el.selectedIndex].text);all();
+});
+scr.addEventListener('click',function(ev){
+  var a=ev.target.getAttribute('data-a');if(!a)return;
+  var box=ev.target.closest('.src'),k=box.getAttribute('data-k'),s=f.scr[k],n=find(SRC,k)[1];
+  if(a==='undo'){s.disp='';log('Скрининг: решение отозвано',n);all();return;}
+  if(s.why.trim().length<15){$('err-'+k).textContent='Укажите Analyst Rationale (минимум 15 символов). Решение не сохранено.';return;}
+  if(k==='media'&&a==='hit'&&!s.x){$('err-'+k).textContent='Выберите предикатное преступление.';return;}
+  s.disp=a;log('Скрининг: '+(a==='hit'?'Confirm Hit':'False Positive'),n+'. Rationale: '+s.why.trim());all();
+});
+document.querySelectorAll('[data-t]').forEach(function(b){b.addEventListener('click',function(){
+  document.querySelectorAll('[data-t]').forEach(function(x){x.setAttribute('aria-selected',x===b?'true':'false');});
+  for(var i=0;i<4;i++)$('p'+i).classList.toggle('hide',String(i)!==b.getAttribute('data-t'));
+});});
+
+function P(o,sc){var b=blank();Object.assign(b,o);Object.keys(sc).forEach(function(k){Object.assign(b.scr[k],sc[k]);});return b;}
+function clr(){return {st:'clear'};}
+var PRESETS={
+ 1:['Low Risk (Испания)',function(){return P({name:'Мария Гарсия Лопес (тест)',dob:'1985-04-12',nat:'Испания',res:'Испания',occ:'emp',vol:'s',sof:'doc'},{ofac:clr(),eu:clr(),un:clr(),pep:clr(),media:clr()});}],
+ 2:['PEP + High Risk (ОАЭ/Швейцария)',function(){return P({name:'Клиент Тестов (тест, PEP)',dob:'1972-11-03',nat:'Иностранное государство',res:'ОАЭ',resT:'mid',natT:'mid',ties:true,occ:'re',channel:'remote',inter:true,vol:'l',sof:'part',purpose:'clear'},{ofac:clr(),eu:clr(),un:clr(),media:clr(),pep:{st:'potential',x:'pf',disp:'hit',detail:'Бывший заместитель министра, средства размещаются на счетах в Швейцарии (синтетические данные).',why:'Тестовый пример: ФИО, дата рождения и должность совпадают с открытым реестром должностных лиц, статус подтверждён.'}});}],
+ 3:['Sanctions Potential Match (OFAC)',function(){return P({name:'Али Хасан (тест)',dob:'1991-09-03',nat:'Иордания',res:'Испания',occ:'emp',vol:'s',sof:'doc'},{eu:clr(),un:clr(),pep:clr(),media:clr(),ofac:{st:'potential',detail:'Совпадение имени около 84% с записью SDN «HASSAN, Ali» (синтетическая запись). Различия: дата рождения 1974 и 1991, другое гражданство.'}});}]
+};
+document.querySelectorAll('[data-preset]').forEach(function(b){b.addEventListener('click',function(){
+  var p=PRESETS[b.getAttribute('data-preset')],a=f.analyst;f=p[1]();f.analyst=a;log('Загружен тестовый пресет',p[0]+' (синтетические данные)');syncForm();all();
+});});
+var armed=false,tm;
+$('reset').addEventListener('click',function(){
+  if(armed){armed=false;var a=f.analyst;f=blank();f.analyst=a;log('Анкета очищена','');syncForm();all();$('msg').textContent='Анкета очищена';}
+  else{armed=true;$('msg').textContent='Нажмите ещё раз для подтверждения';clearTimeout(tm);tm=setTimeout(function(){armed=false;$('msg').textContent='';},4000);}
+});
+$('print').addEventListener('click',function(){log('Печать / сохранение PDF',R.dec);renderLog();rep();window.print();});
+window.addEventListener('beforeprint',function(){if(R)rep();});
+
+if(!LOG.length)log('Кейс открыт','');
+syncForm();all();
+})();
+</script>
+</body>
+</html>
